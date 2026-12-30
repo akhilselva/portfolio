@@ -126,9 +126,14 @@
       z-index: -1;
       inset: 0;
       overflow: hidden;
-      opacity: var(--photo-opacity);
+      opacity: 0;
       pointer-events: none;
     }
+    .page-background[data-ready] {
+      opacity: var(--photo-opacity);
+      animation: reveal-background .25s ease-out;
+    }
+    @keyframes reveal-background { from { opacity: 0; } }
     .page-background img {
       display: block;
       width: 100%;
@@ -556,6 +561,20 @@
     <div class="footer-inner"><p>© 2026 Akhil Selvakumar</p><a href="#top">Back to top <span aria-hidden="true"> ↑</span></a></div>
   </footer>
   <script>
+    (() => {
+      const background = document.querySelector('.page-background');
+      const image = background.querySelector('img');
+      const reveal = () => background.setAttribute('data-ready', '');
+
+      if (typeof image.decode === 'function') {
+        image.decode().then(reveal, () => { /* Keep the solid theme background if the photo fails. */ });
+      } else if (!image.complete) {
+        image.addEventListener('load', reveal, { once: true });
+      } else if (image.naturalWidth > 0) {
+        reveal();
+      }
+    })();
+
     (() => {
       const root = document.documentElement;
       const themeToggle = document.querySelector('#theme-toggle');
